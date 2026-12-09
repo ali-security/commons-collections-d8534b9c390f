@@ -246,6 +246,9 @@ public class ListOrderedSet extends AbstractSerializableSetDecorator implements 
     }
 
     public void add(int index, Object object) {
+        if (index < 0 || index > setOrder.size()) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + setOrder.size());
+        }
         if (contains(object) == false) {
             collection.add(object);
             setOrder.add(index, object);
@@ -253,6 +256,9 @@ public class ListOrderedSet extends AbstractSerializableSetDecorator implements 
     }
 
     public boolean addAll(int index, Collection coll) {
+        if (index < 0 || index > setOrder.size()) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + setOrder.size());
+        }
         boolean changed = false;
         for (Iterator it = coll.iterator(); it.hasNext();) {
             Object object = it.next();

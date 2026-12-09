@@ -17,6 +17,7 @@
 package org.apache.commons.collections.set;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -164,6 +165,45 @@ public class TestListOrderedSet extends AbstractTestSet {
         assertSame(THREE, set.get(1));
         assertSame(TWO, set.get(2));
         assertSame(ONE, set.get(3));
+    }
+
+    public void testListAddIndexedOutOfBounds() {
+        ListOrderedSet set = (ListOrderedSet) makeEmptySet();
+        set.add(ZERO);
+
+        // an out-of-range index is rejected before the backing set is touched
+        try {
+            set.add(5, ONE);
+            fail("Expecting IndexOutOfBoundsException");
+        } catch (IndexOutOfBoundsException ex) {
+            // expected
+        }
+        assertFalse("rejected element leaked into the backing set", set.contains(ONE));
+        assertEquals("backing set and order list diverged", set.size(), set.asList().size());
+        // the element is still insertable afterwards
+        assertTrue(set.add(ONE));
+        assertSame(ONE, set.get(1));
+
+        try {
+            set.add(-1, TWO);
+            fail("Expecting IndexOutOfBoundsException");
+        } catch (IndexOutOfBoundsException ex) {
+            // expected
+        }
+        assertFalse("rejected element leaked into the backing set", set.contains(TWO));
+        assertEquals("backing set and order list diverged", set.size(), set.asList().size());
+
+        ListOrderedSet other = (ListOrderedSet) makeEmptySet();
+        other.add(ZERO);
+        try {
+            other.addAll(9, Arrays.asList(new Object[] { ONE, TWO }));
+            fail("Expecting IndexOutOfBoundsException");
+        } catch (IndexOutOfBoundsException ex) {
+            // expected
+        }
+        assertFalse(other.contains(ONE));
+        assertFalse(other.contains(TWO));
+        assertEquals("backing set and order list diverged", other.size(), other.asList().size());
     }
 
     public void testListAddReplacing() {
